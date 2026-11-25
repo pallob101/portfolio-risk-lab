@@ -1,0 +1,24 @@
+[project]
+name = "portfolio-risk-lab"
+version = "0.1.0"
+description = "Portfolio risk analytics: returns, drawdowns, VaR/CVaR and risk-adjusted performance"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+risklab = "risklab.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
