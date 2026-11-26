@@ -59,3 +59,16 @@ drawdown) are positive fractions.
 | `max_drawdown`, `calmar_ratio` | peak-to-trough from initial capital; annual return / MDD |
 | `historical_var`, `cvar` | empirical lower-tail quantile; mean loss beyond it |
 | `parametric_var` | Gaussian, from sample mean and std |
+
+## Multi-asset risk
+
+```python
+from risklab import portfolio as pf
+
+# rets: array shaped (periods, assets)
+cov, shrink = pf.ledoit_wolf_covariance(rets)      # stable estimate for small samples
+pf.parametric_portfolio_var(rets, w, 0.99, cov=cov)
+pf.historical_portfolio_cvar(rets, w, 0.99)
+pf.risk_contributions(cov, w)                       # share of portfolio vol, sums to 1
+pf.diversification_ratio(cov, w)
+```
