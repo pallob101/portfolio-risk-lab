@@ -9,7 +9,7 @@ portfolio optimization, a Monte Carlo VaR engine and a backtest of VaR models.
 - [x] Day 1 — core return/risk metrics, historical/parametric VaR, CVaR, CLI report, tests
 - [x] Day 2 — multi-asset: covariance (sample + Ledoit-Wolf shrinkage), portfolio VaR, risk contributions
 - [x] Day 3 — optimization: min-variance, max-Sharpe (long-only), risk parity, efficient frontier
-- [ ] Day 4 — Monte Carlo VaR (GBM + bootstrap) and VaR backtesting (Kupiec POF test)
+- [x] Day 4 — Monte Carlo VaR (GBM + bootstrap) and VaR backtesting (Kupiec POF test)
 - [ ] Day 5 — CLI for multi-asset CSVs, charts (matplotlib, optional), CI workflow
 - [ ] Day 6 — polish: docs, example notebook, packaging; mark finished
 
@@ -24,6 +24,12 @@ portfolio optimization, a Monte Carlo VaR engine and a backtest of VaR models.
   min-variance and max-Sharpe (long-only and closed-form), risk parity with custom risk
   budgets, long-only efficient frontier; 20 new tests incl. brute-force simplex grids and
   KKT checks (58 total). Next: day 4 Monte Carlo VaR and Kupiec backtest.
+- 2026-11-26 (third run): `montecarlo.py` — GBM, moving-block bootstrap and correlated
+  multi-asset (MVN via eigen root, or joint bootstrap) Monte Carlo VaR/ES over multi-day
+  horizons, with quantile standard errors; `backtest.py` — look-ahead-free rolling VaR,
+  Kupiec POF, Christoffersen independence, conditional coverage and Basel traffic light,
+  closed-form chi-square/binomial tails (no SciPy). 34 new tests (92 total). Next: day 5
+  multi-asset CSV CLI (`risklab portfolio`, `risklab backtest`), optional charts, CI.
 
 ## Repo
 Temporarily on branch `new-project/portfolio-risk-lab` of pallob101/true-picks until

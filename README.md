@@ -1,9 +1,10 @@
 # portfolio-risk-lab
 
 Portfolio risk analytics in plain Python + NumPy: returns, drawdowns, Value at Risk,
-expected shortfall, risk-adjusted performance and portfolio optimization, with a small CLI.
+expected shortfall, risk-adjusted performance, portfolio optimization, Monte Carlo VaR and
+VaR backtesting, with a small CLI.
 
-> Status: in progress (day 3 of the roadmap in [PROJECT_LOG.md](PROJECT_LOG.md)).
+> Status: in progress (day 4 of the roadmap in [PROJECT_LOG.md](PROJECT_LOG.md)).
 
 ## Install
 
@@ -104,3 +105,56 @@ How it is solved, without SciPy:
 
 Tests check the solvers against brute-force grids over the simplex, closed-form solutions
 and KKT conditions on random problems.
+
+## Monte Carlo VaR
+
+```python
+from risklab import gbm_var, bootstrap_var, portfolio_mc_var
+
+res = gbm_var(r, confidence=0.99, horizon=10, seed=0)       # lognormal fit to log returns
+res.var, res.cvar, res.std_error                             # 10-day VaR, ES, VaR std error
+bootstrap_var(r, 0.99, horizon=10, block_size=5, seed=0)    # moving-block bootstrap
+portfolio_mc_var(rets, w, 0.99, horizon=10, method="normal")     # correlated MVN (Cholesky)
+portfolio_mc_var(rets, w, 0.99, horizon=10, method="bootstrap")  # joint row resampling
+```
+
+- Horizon returns are compounded per asset and weighted at the start, so a portfolio
+  path is exact buy-and-hold, not a √h approximation.
+- The block bootstrap resamples contiguous runs of days, which keeps short-range
+  autocorrelation and volatility clustering that i.i.d. resampling would destroy.
+- `std_error` is the asymptotic standard error of the simulated quantile,
+  `√(p(1−p)/n) / f(q)`, with the density at the quantile from a Gaussian kernel. It tells you
+  whether `n_sims` is large enough.
+
+On `examples/sample_prices.csv` (99%, 10 days): GBM VaR 8.27% (ES 9.45%, s.e. 0.04%),
+block bootstrap VaR 8.49% (ES 9.77%).
+
+## VaR backtesting
+
+```python
+from risklab import backtest_var
+
+res = backtest_var(r, window=250, confidence=0.99, model="parametric")
+res.summary()
+```
+
+```
+{'model': 'parametric', 'observations': 254, 'exceptions': 6, 'exception_rate': 0.0236,
+ 'expected_rate': 0.01, 'kupiec_p': 0.0635, 'independence_p': 0.5892,
+ 'cond_coverage_p': 0.1545, 'zone': 'yellow'}
+```
+
+Forecasts come from a rolling window that ends the day before each forecast, so there is no
+look-ahead. `model` is `"historical"`, `"parametric"` or any `f(window_returns, confidence)`.
+
+| Test | Null hypothesis | Statistic |
+|---|---|---|
+| `kupiec_pof` | exception rate = 1 − confidence | LR, χ²(1) |
+| `christoffersen_independence` | exceptions don't cluster (1st-order Markov) | LR, χ²(1) |
+| `conditional_coverage` | both of the above | LR_pof + LR_ind, χ²(2) |
+| `traffic_light` | Basel zone from the binomial CDF | 250 days at 99%: green 0–4, yellow 5–9, red 10+ |
+
+Chi-square and binomial tail probabilities are computed in closed form, so NumPy is the
+only dependency. Tests include textbook reference values (Kupiec LR = 12.955 for 10
+exceptions in 250 days at 99%), the Basel zone boundaries, and a regime-shift scenario
+where a slow historical window is correctly rejected.
