@@ -4,13 +4,13 @@ Portfolio risk analytics in plain Python + NumPy: returns, drawdowns, Value at R
 expected shortfall, risk-adjusted performance, portfolio optimization, Monte Carlo VaR and
 VaR backtesting, with a small CLI.
 
-> Status: in progress (day 4 of the roadmap in [PROJECT_LOG.md](PROJECT_LOG.md)).
+> Status: in progress (day 5 of 6 in [PROJECT_LOG.md](PROJECT_LOG.md)).
 
 ## Install
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,plot]"   # plot = optional matplotlib charts
 pytest
 ```
 
@@ -34,6 +34,53 @@ risklab report examples/sample_prices.csv
 ```
 
 Any CSV with a `close` / `adj close` / `price` column works; use `--column` otherwise.
+
+## Multi-asset CLI
+
+Commands take a wide CSV: a date column, then one price column per asset. Blank cells are
+forward-filled, and leading rows before every asset has a price are dropped.
+`examples/sample_universe.csv` is synthetic (3 years, 4 assets, a calm regime followed by a
+stressed one; regenerate with `python examples/make_universe.py`).
+
+```bash
+risklab portfolio examples/sample_universe.csv --weights risk-parity --confidence 0.99 --shrink
+risklab optimize  examples/sample_universe.csv --risk-free 0.02 --plot frontier.png
+risklab backtest  examples/sample_universe.csv --weights EQUITY=0.6,BONDS=0.4 --plot backtest.png
+```
+
+`--weights` takes `equal`, `min-variance`, `max-sharpe`, `risk-parity` (long-only, estimated
+from the file), `EQUITY=0.6,BONDS=0.4` by name, or `0.25,0.25,0.25,0.25` in column order.
+Explicit weights are not renormalized. Every command has `--json`, `--assets` to pick
+columns, and `--shrink` for Ledoit-Wolf covariance.
+
+```
+$ risklab optimize examples/sample_universe.csv --risk-free 0.02
+strategy      EQUITY    INTL   BONDS    GOLD  exp_return  ann_vol   sharpe
+------------  ------  ------  ------  ------  ----------  -------  -------
+equal         0.2500  0.2500  0.2500  0.2500      0.0195   0.1186  -0.0045
+min-variance  0.0738  0.0000  0.8540  0.0721      0.0147   0.0564  -0.0945
+max-sharpe    1.0000  0.0000  0.0000  0.0000      0.1095   0.2001   0.4474
+risk-parity   0.1321  0.1033  0.5443  0.2203      0.0051   0.0736  -0.2024
+
+$ risklab backtest examples/sample_universe.csv --weights EQUITY=0.6,BONDS=0.4
+model       observations  exceptions  exception_rate  expected_rate  kupiec_p  independence_p  cond_coverage_p    zone
+----------  ------------  ----------  --------------  -------------  --------  --------------  ---------------  ------
+historical           506          10          0.0198         0.0100    0.0515          0.5250           0.1226  yellow
+parametric           506          13          0.0257         0.0100    0.0030          0.0385           0.0015  yellow
+```
+
+The stressed regime at the end of the sample pushes both models into the yellow zone; the
+Gaussian model is rejected outright (Kupiec p = 0.003) and its exceptions cluster
+(independence p = 0.04), the fat-tail failure the backtest is there to catch.
+
+![VaR backtest](docs/backtest.png)
+
+![Efficient frontier](docs/frontier.png)
+
+`portfolio` reports per-asset weight, return, volatility and share of risk, then portfolio
+return, volatility, Sharpe, max drawdown, diversification ratio, 1-day parametric and
+historical VaR/CVaR, and a multi-day Monte Carlo VaR/ES (`--horizon`, default 10). The 1-day
+figures assume constant weights; the Monte Carlo figure is buy-and-hold over the horizon.
 
 ## Library
 
