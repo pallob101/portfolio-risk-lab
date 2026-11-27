@@ -39,5 +39,4 @@ portfolio optimization, a Monte Carlo VaR engine and a backtest of VaR models.
   (example notebook, API reference in README, version 1.0.0, mark finished).
 
 ## Repo
-Temporarily on branch `new-project/portfolio-risk-lab` of pallob101/true-picks until
-pallob101/portfolio-risk-lab exists and is attached.
+https://github.com/pallob101/portfolio-risk-lab (moved from a temporary branch in pallob101/true-picks on 2026-11-27).
