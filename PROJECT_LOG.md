@@ -49,7 +49,10 @@ portfolio optimization, a Monte Carlo VaR engine and a backtest of VaR models.
   MIT license, metadata; CI adds a notebook job (real kernel) and a package job (build
   sdist/wheel, install in a clean venv, smoke-test); v1.0.0 with CHANGELOG; README with
   feature summary, API table, layout and dev workflow. 12 new tests (133 total).
-  Project finished. Next project: chosen on the next run.
+  Project finished. Next project: `vector-search-lab` (approximate nearest-neighbour search
+  from scratch: HNSW and IVF-PQ in Python + NumPy, with recall/latency benchmarks), in
+  pallob101/vector-search-lab, or branch new-project/vector-search-lab in true-picks until
+  that repo exists.
 
 ## Repo
 https://github.com/pallob101/portfolio-risk-lab (moved from a temporary branch in pallob101/true-picks on 2026-11-27).
