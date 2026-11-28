@@ -73,6 +73,7 @@ class LRTest:
     dof: int
 
     def rejects(self, alpha: float = 0.05) -> bool:
+        """True when the null hypothesis is rejected at significance ``alpha``."""
         return self.p_value < alpha
 
 
@@ -169,6 +170,7 @@ class BacktestResult:
     hits: np.ndarray
 
     def summary(self) -> dict[str, float | str | int]:
+        """Rounded headline numbers, as printed by ``risklab backtest``."""
         return {
             "model": self.model,
             "observations": self.n_obs,
