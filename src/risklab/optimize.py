@@ -145,6 +145,7 @@ def risk_parity_weights(cov, budgets=None, tol: float = 1e-12, max_iter: int = 1
 
 @dataclass(frozen=True)
 class FrontierPoint:
+    """One long-only efficient portfolio: target return, volatility and weights (same period as ``mu``)."""
     target_return: float
     volatility: float
     weights: np.ndarray

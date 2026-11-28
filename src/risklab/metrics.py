@@ -23,6 +23,7 @@ def _as_array(x, name: str = "values") -> np.ndarray:
 
 
 def simple_returns(prices) -> np.ndarray:
+    """Period-over-period simple returns ``p[t] / p[t-1] - 1``; prices must be positive."""
     p = _as_array(prices, "prices")
     if p.size < 2:
         raise ValueError("need at least two prices")
@@ -32,6 +33,7 @@ def simple_returns(prices) -> np.ndarray:
 
 
 def log_returns(prices) -> np.ndarray:
+    """Continuously compounded returns ``log(p[t] / p[t-1])``."""
     return np.log1p(simple_returns(prices))
 
 
@@ -41,6 +43,7 @@ def cumulative_returns(returns) -> np.ndarray:
 
 
 def annualized_return(returns, periods: int = TRADING_DAYS) -> float:
+    """Geometric annual return ``prod(1 + r) ** (periods / n) - 1``; -1 if capital is wiped out."""
     r = _as_array(returns, "returns")
     growth = np.prod(1 + r)
     if growth <= 0:
@@ -49,6 +52,7 @@ def annualized_return(returns, periods: int = TRADING_DAYS) -> float:
 
 
 def annualized_volatility(returns, periods: int = TRADING_DAYS) -> float:
+    """Sample standard deviation (ddof=1) scaled by ``sqrt(periods)``."""
     r = _as_array(returns, "returns")
     if r.size < 2:
         raise ValueError("need at least two returns for volatility")
@@ -89,6 +93,7 @@ def max_drawdown(returns) -> float:
 
 
 def calmar_ratio(returns, periods: int = TRADING_DAYS) -> float:
+    """Annualized return over max drawdown; NaN when there is no drawdown."""
     mdd = max_drawdown(returns)
     if mdd == 0:
         return float("nan")

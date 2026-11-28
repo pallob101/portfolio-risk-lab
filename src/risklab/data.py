@@ -26,6 +26,7 @@ DATE_NAMES = ("date", "datetime", "time", "timestamp", "day")
 
 @dataclass(frozen=True)
 class PriceTable:
+    """Aligned price matrix with its dates and asset names, as read by :func:`load_price_table`."""
     dates: list[str]
     assets: list[str]
     prices: np.ndarray  # (periods, assets)

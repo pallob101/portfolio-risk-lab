@@ -67,6 +67,7 @@ def binom_cdf(k: int, n: int, p: float) -> float:
 
 @dataclass(frozen=True)
 class LRTest:
+    """Result of a likelihood-ratio test: statistic, p-value and degrees of freedom."""
     statistic: float
     p_value: float
     dof: int
@@ -110,6 +111,7 @@ def christoffersen_independence(hits) -> LRTest:
 
 
 def conditional_coverage(hits, confidence: float = 0.95) -> LRTest:
+    """Christoffersen conditional coverage: Kupiec POF plus independence, chi-square(2)."""
     h = np.asarray(hits, dtype=bool)
     pof = kupiec_pof(h.size, int(h.sum()), confidence)
     ind = christoffersen_independence(h)
@@ -151,6 +153,8 @@ def rolling_var(returns, window: int = 250, confidence: float = 0.95,
 
 @dataclass(frozen=True)
 class BacktestResult:
+    """Outcome of :func:`backtest_var`: exception counts, the three LR tests, the Basel zone,
+    and the per-day ``forecasts`` and boolean ``hits`` aligned with the scored returns."""
     model: str
     confidence: float
     n_obs: int

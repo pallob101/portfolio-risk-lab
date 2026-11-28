@@ -24,6 +24,7 @@ from .var import _check_conf
 
 @dataclass(frozen=True)
 class MCResult:
+    """Monte Carlo VaR/ES over ``horizon`` periods, with the simulated horizon returns."""
     var: float
     cvar: float
     confidence: float

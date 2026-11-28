@@ -19,6 +19,7 @@ def _check_conf(confidence: float) -> None:
 
 
 def historical_var(returns, confidence: float = 0.95) -> float:
+    """Empirical VaR: the negated lower ``1 - confidence`` quantile of returns."""
     _check_conf(confidence)
     r = _as_array(returns, "returns")
     return float(-np.quantile(r, 1 - confidence, method="lower"))

@@ -34,6 +34,7 @@ def _as_weights(weights, n_assets: int) -> np.ndarray:
 
 
 def sample_covariance(returns) -> np.ndarray:
+    """Unbiased (ddof=1) covariance of a (periods, assets) return matrix."""
     return np.cov(_as_matrix(returns), rowvar=False, ddof=1)
 
 
@@ -58,11 +59,13 @@ def ledoit_wolf_covariance(returns) -> tuple[np.ndarray, float]:
 
 
 def portfolio_returns(returns, weights) -> np.ndarray:
+    """Per-period portfolio returns under constant weights (rebalanced each period)."""
     r = _as_matrix(returns)
     return r @ _as_weights(weights, r.shape[1])
 
 
 def portfolio_volatility(cov, weights, periods: int = TRADING_DAYS) -> float:
+    """Annualized volatility ``sqrt(w' cov w * periods)`` from a per-period covariance."""
     c = np.asarray(cov, dtype=float)
     w = _as_weights(weights, c.shape[0])
     return float(np.sqrt(w @ c @ w * periods))
@@ -79,10 +82,12 @@ def parametric_portfolio_var(returns, weights, confidence: float = 0.95, cov=Non
 
 
 def historical_portfolio_var(returns, weights, confidence: float = 0.95) -> float:
+    """Historical VaR of the constant-weight portfolio return series."""
     return historical_var(portfolio_returns(returns, weights), confidence)
 
 
 def historical_portfolio_cvar(returns, weights, confidence: float = 0.95) -> float:
+    """Historical expected shortfall of the constant-weight portfolio return series."""
     return cvar(portfolio_returns(returns, weights), confidence)
 
 
