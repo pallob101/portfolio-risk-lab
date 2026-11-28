@@ -27,3 +27,7 @@ def test_cli_version_flag(capsys):
 
 def test_package_is_typed():
     assert (ROOT / "src" / "risklab" / "py.typed").exists()
+
+
+def test_changelog_has_current_version():
+    assert f"## [{risklab.__version__}]" in (ROOT / "CHANGELOG.md").read_text()

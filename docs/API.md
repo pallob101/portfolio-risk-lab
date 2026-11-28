@@ -1,6 +1,6 @@
 # API reference
 
-`risklab` 0.1.0. Generated from docstrings by `python tools/gen_api_docs.py`; do not edit by hand.
+`risklab` 1.0.0. Generated from docstrings by `python tools/gen_api_docs.py`; do not edit by hand.
 
 Conventions: returns are simple periodic returns (daily by default, `periods=252`);
 return matrices are shaped `(periods, assets)`; VaR, CVaR and drawdowns are positive

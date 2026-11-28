@@ -30,4 +30,4 @@ __all__ = [
     "bootstrap_var", "gbm_var", "portfolio_mc_var",
     "backtest_var", "christoffersen_independence", "kupiec_pof", "rolling_var", "traffic_light",
 ]
-__version__ = "0.1.0"
+__version__ = "1.0.0"
