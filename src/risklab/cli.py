@@ -18,6 +18,7 @@ import sys
 
 import numpy as np
 
+from . import __version__
 from . import backtest as bt
 from . import data
 from . import metrics as m
@@ -253,6 +254,7 @@ def _multi_asset_args(sp: argparse.ArgumentParser, weights: bool = True) -> None
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="risklab", description="Portfolio risk analytics.")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     rp = sub.add_parser("report", help="risk report for a CSV of prices")
