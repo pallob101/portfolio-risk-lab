@@ -4,14 +4,46 @@ Portfolio risk analytics in plain Python + NumPy: returns, drawdowns, Value at R
 expected shortfall, risk-adjusted performance, portfolio optimization, Monte Carlo VaR and
 VaR backtesting, with a small CLI.
 
-> Status: in progress (day 5 of 6 in [PROJECT_LOG.md](PROJECT_LOG.md)).
+[![CI](https://github.com/pallob101/portfolio-risk-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/pallob101/portfolio-risk-lab/actions/workflows/ci.yml)
+
+> Status: **v1.0.0, finished.** 133 tests, CI on Python 3.10-3.13, NumPy as the only
+> runtime dependency. Full API: [docs/API.md](docs/API.md). Guided tour:
+> [examples/walkthrough.ipynb](examples/walkthrough.ipynb). History: [CHANGELOG.md](CHANGELOG.md)
+> and the day-by-day [PROJECT_LOG.md](PROJECT_LOG.md).
+
+**What's inside**
+
+- Single-asset metrics: returns, annualized return/volatility, Sharpe, Sortino, drawdowns, Calmar.
+- VaR and expected shortfall: historical, parametric, Monte Carlo (GBM, block bootstrap,
+  correlated multi-asset) with standard errors on the simulated quantile.
+- Multi-asset risk: Ledoit-Wolf shrinkage, Euler risk contributions, diversification ratio.
+- Optimization without SciPy: an exact active-set QP for long-only min-variance, max-Sharpe
+  and the efficient frontier; risk parity and custom risk budgets.
+- VaR backtesting: look-ahead-free rolling forecasts, Kupiec, Christoffersen, conditional
+  coverage and the Basel traffic light, with closed-form chi-square and binomial tails.
+- A CLI over wide price CSVs with table or JSON output and optional charts.
 
 ## Install
 
 ```bash
+git clone https://github.com/pallob101/portfolio-risk-lab && cd portfolio-risk-lab
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,plot]"   # plot = optional matplotlib charts
 pytest
+risklab --version
+```
+
+## Walkthrough notebook
+
+[`examples/walkthrough.ipynb`](examples/walkthrough.ipynb) is committed with its outputs, so
+GitHub renders it. It loads the sample universe, compares sample and shrunk covariance,
+builds four allocations and shows where each one's risk comes from, plots the efficient
+frontier, computes VaR three ways for a 60/40 portfolio, and backtests the VaR models with
+the exceptions plotted. To run it yourself:
+
+```bash
+pip install -e ".[notebook]"
+cd examples && jupyter notebook walkthrough.ipynb   # or: python tools/build_notebook.py
 ```
 
 ## Demo
@@ -205,3 +237,46 @@ Chi-square and binomial tail probabilities are computed in closed form, so NumPy
 only dependency. Tests include textbook reference values (Kupiec LR = 12.955 for 10
 exceptions in 250 days at 99%), the Basel zone boundaries, and a regime-shift scenario
 where a slow historical window is correctly rejected.
+
+## API reference
+
+Every public function and result type is listed with its signature and docstring in
+[docs/API.md](docs/API.md). The most used entry points:
+
+| Module | Main functions |
+|---|---|
+| `risklab.metrics` | `simple_returns`, `annualized_return`, `annualized_volatility`, `sharpe_ratio`, `sortino_ratio`, `max_drawdown`, `calmar_ratio` |
+| `risklab.var` | `historical_var`, `parametric_var`, `cvar` |
+| `risklab.portfolio` | `ledoit_wolf_covariance`, `parametric_portfolio_var`, `historical_portfolio_cvar`, `risk_contributions`, `diversification_ratio` |
+| `risklab.optimize` | `min_variance_weights`, `max_sharpe_weights`, `risk_parity_weights`, `efficient_frontier`, `nonneg_qp` |
+| `risklab.montecarlo` | `gbm_var`, `bootstrap_var`, `portfolio_mc_var` → `MCResult` |
+| `risklab.backtest` | `backtest_var` → `BacktestResult`, `rolling_var`, `kupiec_pof`, `christoffersen_independence`, `conditional_coverage`, `traffic_light` |
+| `risklab.data` | `load_price_table` → `PriceTable`, `resolve_weights` |
+| `risklab.plots` | `plot_portfolio`, `plot_backtest`, `plot_frontier` (needs matplotlib) |
+
+## Project layout
+
+```
+src/risklab/        library (metrics, var, portfolio, optimize, montecarlo, backtest, data, plots, cli)
+tests/              pytest suite, including notebook execution and API-doc freshness
+examples/           sample data, universe generator, walkthrough notebook
+docs/               generated API reference and README charts
+tools/              gen_api_docs.py, build_notebook.py
+```
+
+## Development
+
+```bash
+pytest                                  # 133 tests, about 2 seconds
+python tools/gen_api_docs.py            # regenerate docs/API.md after changing a docstring
+python tools/build_notebook.py          # re-execute the notebook (needs the notebook extra)
+python -m build                         # sdist + wheel
+```
+
+CI runs the tests on Python 3.10-3.13 with and without matplotlib, checks that
+`docs/API.md` is current, executes the notebook in a real Jupyter kernel, and installs the
+built wheel in a clean virtualenv to smoke-test the CLI.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

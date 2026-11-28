@@ -1,5 +1,9 @@
 # PROJECT_LOG — portfolio-risk-lab
 
+## Status
+Finished: v1.0.0 released 2026-11-28. Works end to end, 133 passing tests, README with
+setup and demo, API reference, executed notebook.
+
 ## Goal
 A tested, documented portfolio risk toolkit (library + CLI) that shows quantitative
 finance and clean Python engineering: single-asset and multi-asset risk metrics,
@@ -11,7 +15,7 @@ portfolio optimization, a Monte Carlo VaR engine and a backtest of VaR models.
 - [x] Day 3 — optimization: min-variance, max-Sharpe (long-only), risk parity, efficient frontier
 - [x] Day 4 — Monte Carlo VaR (GBM + bootstrap) and VaR backtesting (Kupiec POF test)
 - [x] Day 5 — CLI for multi-asset CSVs, charts (matplotlib, optional), CI workflow
-- [ ] Day 6 — polish: docs, example notebook, packaging; mark finished
+- [x] Day 6 — polish: docs, example notebook, packaging; mark finished
 
 ## Daily log
 - 2026-11-25: package skeleton; `metrics.py` (returns, annualized return/vol, Sharpe,
@@ -37,6 +41,15 @@ portfolio optimization, a Monte Carlo VaR engine and a backtest of VaR models.
   synthetic 4-asset regime-switching sample universe; GitHub Actions CI over Python
   3.10-3.13 with and without matplotlib. 29 new tests (121 total). Next: day 6 polish
   (example notebook, API reference in README, version 1.0.0, mark finished).
+- 2026-11-28: docstrings on every public name; `tools/gen_api_docs.py` generates
+  `docs/API.md` (deterministic, wrapped signatures) and a test fails if it is stale or a
+  docstring is missing; `examples/walkthrough.ipynb` built and executed from
+  `tools/build_notebook.py`, with a test that runs every cell and one that checks the
+  notebook matches its builder; version single-sourced, `risklab --version`, `py.typed`,
+  MIT license, metadata; CI adds a notebook job (real kernel) and a package job (build
+  sdist/wheel, install in a clean venv, smoke-test); v1.0.0 with CHANGELOG; README with
+  feature summary, API table, layout and dev workflow. 12 new tests (133 total).
+  Project finished. Next project: chosen on the next run.
 
 ## Repo
 https://github.com/pallob101/portfolio-risk-lab (moved from a temporary branch in pallob101/true-picks on 2026-11-27).
